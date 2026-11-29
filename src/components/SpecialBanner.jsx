@@ -1,8 +1,12 @@
 import { useState, useEffect } from 'react'
 import { useCart } from '../hooks/useCart.js'
+import {Link, useLocation} from 'react-router'
+import { useAuth } from '../hooks/useAuth.js'
 
 function SpecialBanner({ specialItem }) {
   const { addToCart } = useCart()
+  const location = useLocation()
+  const { user } = useAuth()
   const [timeLeft, setTimeLeft] = useState('')
   const [isEnded, setIsEnded] = useState(false)
 
@@ -36,8 +40,26 @@ function SpecialBanner({ specialItem }) {
 
   if (!specialItem) return null
 
+  // Guest view: hide deal and show login link
+  if (!user) {
+    return (
+      <aside className="card special-banner" style={{border: '2px solid #006b54', marginBottom: '1.5rem', padding: '1rem', borderRadius: '8px', }}>
+        <span className="tag" style={{background: '#006b54',color: '#fff', padding: '0.2rem 0.5rem', borderRadius: '4px',}}>
+          Members Only Deal
+        </span>
+        <p style={{ marginTop: '0.75rem', marginBottom: 0 }}>
+          <Link to="/login" state={{ from: location.pathname }} style={{ fontWeight: 'bold', color: '#006b54' }}>
+            Log in
+          </Link>{' '}
+          to see today's special!
+        </p>
+      </aside>
+    )
+  }
+  // Signed-in view: personalized greeting + live countdown
   const isButtonDisabled = !specialItem.available || isEnded
   const promoPrice = specialItem.discountPrice || specialItem.price
+  const displayUser = user.displayName || user.email
 
   function handleAddSpecial() {
     addToCart({
@@ -60,7 +82,7 @@ function SpecialBanner({ specialItem }) {
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <span className="tag" style={{ background: '#006b54', color: '#fff', padding: '0.2rem 0.5rem', borderRadius: '4px' }}>
-          Daily Special
+          Daily Special for {displayUser}
         </span>
         <span style={{ color: isEnded ? '#b3261e' : '#006b54', fontWeight: 'bold', fontSize: '0.9rem' }}>
           {isEnded ? 'Deal ended' : `Ends in: ${timeLeft}`}

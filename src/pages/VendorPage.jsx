@@ -18,7 +18,7 @@ function VendorPage() {
       <div className="card">
         <h2>Vendor not found</h2>
         <p className="muted">The requested cafeteria stall does not exist.</p>
-        <Link to="/" className="btn" style={{ display: 'inline-block', marginTop: '1rem', textDecoration: 'none' }}>
+        <Link to="/" className="btn" style={{ display: 'inline-block', marginTop: '1rem', textDecoration: 'none', color: '#ffffff', textAlign: 'center', backgroundColor: '#006b54', padding: '0.5rem 1rem', borderRadius: '4px' }}>
           Back to all vendors
         </Link>
       </div>

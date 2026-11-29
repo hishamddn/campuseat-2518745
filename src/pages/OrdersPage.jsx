@@ -9,7 +9,7 @@ function OrdersPage() {
       <div className="card">
         <h2>My Orders</h2>
         <p className="muted">No orders placed yet.</p>
-        <Link to="/" className="btn" style={{ display: 'inline-block', marginTop: '1rem', textDecoration: 'none' }}>
+        <Link to="/" className="btn" style={{ display: 'inline-block', marginTop: '1rem', textDecoration: 'none', color: 'white', textAlign: 'center' }}>
           Start ordering
         </Link>
       </div>
@@ -32,11 +32,11 @@ function OrdersPage() {
               <strong>Name:</strong> {ord.name} &middot; <strong>Mahallah:</strong> {ord.mahallah} &middot; <strong>Pickup time:</strong> {ord.pickupTime}
             </p>
             <ul style={{ margin: '0.5rem 0 1rem 1.25rem' }}>
-              {ord.items.map((line) => (
+              {Array.isArray(ord.items) && ord.items.length > 0 ? ord.items.map((line) => (
                 <li key={line.item.id}>
                   {line.qty}x {line.item.name} &mdash; RM {(line.item.price * line.qty).toFixed(2)}
                 </li>
-              ))}
+              )) : <li>Item details are unavailable for this order.</li>}
             </ul>
             <p className="price" style={{ textAlign: 'right', fontWeight: 'bold' }}>
               Total: RM {ord.total.toFixed(2)}

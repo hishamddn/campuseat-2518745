@@ -29,3 +29,9 @@
 - What I did: Set up multi-page navigation using React Router (`/`, `/vendor/:id`, `/cart`, `/orders`) and moved the cart into Context so it saves to localStorage.
 - Challenges: Understanding how `<Outlet />` works and making sure the cart didn't reset to zero every time I refreshed the page.
 - What I learned: Context is way easier than passing props through five different files, and `useLocalStorage` lets user data survive a browser reload.
+
+## Week 5
+
+- What I did: Set up Firebase Auth, AuthContext, protected routes and update my digit 5 special features to show personalized greetings for signed-in users and a login link for guests.
+- Challenges: ran into a ReferenceError because I missed importing useState in AuthProvider.jsx, and I had to make sure RegisterPage.jsx checked the minimum name length before setting the button to its loading state. Setting up the route redirect so guests get sent back to /cart or /orders after logging in also took careful checking.
+- What I learned: I saw how AuthContext and useAuth follow the exact same pattern as my shopping cart context from Week 4.

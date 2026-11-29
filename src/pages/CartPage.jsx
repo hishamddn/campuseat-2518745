@@ -12,7 +12,7 @@ function CartPage() {
       <div className="card">
         <h2>Your cart</h2>
         <p className="muted">Your cart is empty. Pick something from a menu first.</p>
-        <Link to="/" className="btn" style={{ display: 'inline-block', marginTop: '1rem', textDecoration: 'none' }}>
+        <Link to="/" className="btn" style={{ display: 'inline-block', marginTop: '1rem', textDecoration: 'none', color: '#ffffff', textAlign: 'center' }}>
           Browse vendors
         </Link>
       </div>

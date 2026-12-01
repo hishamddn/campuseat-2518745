@@ -3,7 +3,6 @@ import { CartContext } from './cart-context.js'
 
 export function CartProvider({ children }) {
   const [cart, setCart] = useLocalStorage('campuseats-cart', [])
-  const [orders, setOrders] = useLocalStorage('campuseats-orders', [])
 
   function addToCart(item) {
     setCart((prevCart) => {
@@ -34,38 +33,23 @@ export function CartProvider({ children }) {
     setCart((prevCart) => prevCart.filter((line) => line.item.id !== itemId))
   }
 
+  function clearCart() {
+    setCart([])
+  }
+
   const count = cart.reduce((sum, line) => sum + line.qty, 0)
   const total = cart.reduce((sum, line) => sum + line.item.price * line.qty, 0)
-
-  function placeOrder(details) {
-    const newOrder = {
-      id: `ord-${Date.now()}`,
-      date: new Date().toLocaleDateString('en-MY', {
-        day: 'numeric',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit',
-      }),
-      items: [...cart],
-      total,
-      ...details,
-    }
-    setOrders((prev) => [newOrder, ...prev])
-    setCart([])
-    return newOrder
-  }
 
   return (
     <CartContext.Provider
       value={{
         cart,
-        orders,
         count,
         total,
         addToCart,
         changeQty,
         removeFromCart,
-        placeOrder,
+        clearCart,
       }}
     >
       {children}

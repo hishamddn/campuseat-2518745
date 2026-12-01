@@ -35,3 +35,29 @@
 - What I did: Set up Firebase Auth, AuthContext, protected routes and update my digit 5 special features to show personalized greetings for signed-in users and a login link for guests.
 - Challenges: ran into a ReferenceError because I missed importing useState in AuthProvider.jsx, and I had to make sure RegisterPage.jsx checked the minimum name length before setting the button to its loading state. Setting up the route redirect so guests get sent back to /cart or /orders after logging in also took careful checking.
 - What I learned: I saw how AuthContext and useAuth follow the exact same pattern as my shopping cart context from Week 4.
+
+
+## Week 6
+1. Explain, step by step, what happens from the moment you click Place order until the new order appears on your Orders page.
+Name the functions in your own code that run, and say why you never call setOrders yourself.
+
+answer = When click Place Order and submit the checkout form on CartPage, handlePlaceOrder() runs and awaits placeOrders(user, cart, details) in src/services/orders.js. Inside placeOrders(), the cart items are grouped by vendorId using a Map, and a writeBatch(db) creates one new order document per vendor in the top-level orders collection with status: 'Received' and createdAt: serverTimestamp(). Once batch.commit() finishes, CartPage runs clearCart() to empty the local cart and calls navigate('/orders') to open OrdersPage. On OrdersPage, the useMyOrders hook already has an active onSnapshot listener running through subscribeToMyOrders(uid) that filters orders where studentUid == uid.
+As soon as Firestore saves the new batch, onSnapshot run automatically and passes the updated order list into setOrders, so I never call setOrders manually after placing, updating, or cancelling an order.
+
+2. Why is orders a top-level collection, and why does each order copy vendorName and each item’s name and price instead of storing only IDs?
+
+= orders as a top-level collection makes it much easier to filter orders directly by studentUid for students or by vendorId for stalls without having to search inside nested subcollections. I copy vendorName along with each item's name and price into the order document so it acts like a permanent receipt. So even if Sedap Corner changes the price or name of Chicken Chop on the menu later, my past orders will still show what I actually paid. It also keeps OrdersPage fast because it can display everything from a single order document without needing extra reads from the vendors collection.
+
+3. Your personal feature: which Firestore path and fields hold its data, and which line of your code reads it? Paste that line.
+
+= My personal feature data is stored in Firestore at the path vendors/{vendorId}/menu/{itemId}. specifically vendors/2518745-SedapCorner/menu/2518745-sid-1 for Chicken Chop. with boolean field special: true and thespecialEndsAt timestamp field. On VendorPage, the menu items are read live via subscribeToMenu in src/services/vendors.js, and on HomePage, active specials across all stalls are read via subscribeToSpecials. Inside src/components/SpecialBanner.jsx, the countdown reads the Firestore Timestamp using this line:
+
+const endMillis = specialItem?.specialEndsAt?.toMillis?.()
+
+4. Bug encountered today
+
+What happened: When changing the Daily Special banner to Firestore, the countdown initially displayed "Ends in:"  blank. And then "Ends in:NaN:NaN:NaN". and also Invalid end time after try seeding.
+
+Cause: SpecialBanner.jsx was still reading the old Week 4 string field specialItem.endsAt ("22:00"), and public/api/vendors.json had not been updated to specialEndsAt before running /seed.
+
+Fix: Updated SpecialBanner.jsx to read specialItem?.specialEndsAt?.toMillis?.(), added a Number.isFinite(endMillis) guard, and set specialEndsAt as a Firestore timestamp type on 2518745-sid-1 so editing the timestamp in the console updates the countdown live.

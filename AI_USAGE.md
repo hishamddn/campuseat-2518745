@@ -30,3 +30,18 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked for: How to implement React Router, custom hooks (useLocalStorage, useVendors, useCart), CartProvider context with localStorage, and the Week 4 personal feature step (displaying today's specials on the home page with deep links to vendor pages).
 - What I kept, changed or rejected, and why: Extracted cart and order state into CartProvider so components consume it via useCart() without prop drilling. Kept try/catch blocks in useLocalStorage to prevent JSON parsing errors. Added the specials showcase on HomePage.
 - One thing the AI got wrong and how I fixed it: Verified that imports come directly from 'react-router' rather than 'react-router-dom'.
+
+## Week 5
+
+- Tool(s): Gemini
+- What I asked for: Help completing the AuthProvider login/logout TODOs, wiring ProtectedRoute with redirect state, and updating the digit 5 Daily Special feature to show personalized greetings for signed-in users and a login link for guests.
+- What I kept, changed or rejected, and why: Kept the onAuthStateChanged listener with unsubscribe cleanup in AuthProvider and loading check in ProtectedRoute so protected pages don't flash before auth finishes loading. Updated both SpecialBanner and HomePage to hide specials from guests.
+- One thing the AI got wrong and how I fixed it: When setting up AuthProvider.jsx, AI left out importing `useState` from `'react'`, which threw an `Uncaught ReferenceError: useState is not defined` until I added it at the top of the file.
+
+## Week 6
+
+- Tool(s): Gemini
+- What I asked for: I asked for help debugging a "Too many re-renders" infinite loop in useVendors.js. And updating my Digit 5 daily special countdown which are in SpecialBanner.jsx and VendorPage.jsx. And to read from Firestore Timestamp and collectionGroup.
+- What I kept, changed or rejected, and why: Because Firestore automatically returns documents sorted alphabetically by their Document ID, I changed the vendor sorting on HomePage.jsx so my shop SedapCorner displays first instead of sorting alphabetically after my classmates' vendor IDs, and set specialEndsAt directly as a timestamp field in the Firestore Console.
+- One thing the AI got wrong and how I fixed it: When updating SpecialBanner.jsx and vendors.json to use specialEndsAt, the  date string format caused `NaN:NaN:NaN` / `Invalid end time` after seeding because `public/api/vendors.json` hadn't been synced and `Timestamp` wasn't imported yet, so I configured the field directly as a Firestore `timestamp` in the console.
+

@@ -3,20 +3,33 @@ import { useVendors } from '../hooks/useVendors.js'
 import VendorCard from '../components/VendorCard.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 import {useAuth} from '../hooks/useAuth.js'
+import { useEffect, useState } from 'react'
+import { subscribeToSpecials } from '../services/vendors.js'
 
 function HomePage() {
   const { vendors, loading, error, reload } = useVendors()
   const {user} = useAuth()
+  const [specialItems, setSpecialItems] = useState([])
+
+  const sortedVendors = [...vendors].sort((a, b) => {
+    if (a.id === '2518745-SedapCorner') return -1
+    if (b.id === '2518745-SedapCorner') return 1
+    return a.name.localeCompare(b.name)
+  })
+
+  useEffect(() => {
+    const unsubscribe = subscribeToSpecials(setSpecialItems, (err) => console.error(err))
+    return unsubscribe
+  }, [])
 
   if (loading) return <Loading />
   if (error) return <ErrorMessage message={error} onRetry={reload} />
 
   // Matric Digit 5: Find all specials across all vendors
-  const allSpecials = vendors.flatMap((v) =>
-    (v.menu || [])
-      .filter((item) => item.special)
-      .map((item) => ({ ...item, vendorId: v.id, vendorName: v.name }))
-  )
+  const allSpecials = specialItems.map((item) => {
+    const vendor = vendors.find((v) => v.id === item.vendorId)
+    return { ...item, vendorName: vendor?.name || 'Campus Vendor' }
+  })
 
   const displayUser = user?.displayName || user?.email
 
@@ -62,7 +75,7 @@ function HomePage() {
       <section>
         <h2 className="section-title">Choose a vendor</h2>
         <div className="vendor-grid">
-          {vendors.map((vendor) => (
+          {sortedVendors.map((vendor) => (
             <VendorCard key={vendor.id} vendor={vendor} />
           ))}
         </div>

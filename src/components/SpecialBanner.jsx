@@ -11,15 +11,16 @@ function SpecialBanner({ specialItem }) {
   const [isEnded, setIsEnded] = useState(false)
 
   useEffect(() => {
-    if (!specialItem?.endsAt) return
+    const endMillis = specialItem?.specialEndsAt?.toMillis?.()
+    if (!specialItem?.specialEndsAt) return
+
+    if (!Number.isFinite(endMillis)) {
+      setTimeLeft('Invalid end time')
+      return
+    }
 
     function updateCountdown() {
-      const now = new Date()
-      const [endHours, endMinutes] = specialItem.endsAt.split(':').map(Number)
-      const targetTime = new Date()
-      targetTime.setHours(endHours, endMinutes, 0, 0)
-
-      const diff = targetTime - now
+      const diff = endMillis - Date.now()
       if (diff <= 0) {
         setTimeLeft('Deal ended')
         setIsEnded(true)
@@ -27,7 +28,7 @@ function SpecialBanner({ specialItem }) {
       }
 
       setIsEnded(false)
-      const hours = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, '0')
+      const hours = String(Math.floor(diff / (1000 * 60 * 60))).padStart(2, '0')
       const minutes = String(Math.floor((diff / 1000 / 60) % 60)).padStart(2, '0')
       const seconds = String(Math.floor((diff / 1000) % 60)).padStart(2, '0')
       setTimeLeft(`${hours}:${minutes}:${seconds}`)

@@ -45,3 +45,10 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I kept, changed or rejected, and why: Because Firestore automatically returns documents sorted alphabetically by their Document ID, I changed the vendor sorting on HomePage.jsx so my shop SedapCorner displays first instead of sorting alphabetically after my classmates' vendor IDs, and set specialEndsAt directly as a timestamp field in the Firestore Console.
 - One thing the AI got wrong and how I fixed it: When updating SpecialBanner.jsx and vendors.json to use specialEndsAt, the  date string format caused `NaN:NaN:NaN` / `Invalid end time` after seeding because `public/api/vendors.json` hadn't been synced and `Timestamp` wasn't imported yet, so I configured the field directly as a Firestore `timestamp` in the console.
 
+
+## Week 7
+
+- Tools used: Gemini and GitHub Copilot.
+- What I asked: I asked for help completing the Week 7 TODOs, connecting my Digit 5 daily special (`specialEndsAt` and `discountPrice`) to the vendor dashboard, and troubleshooting why the Home page specials disappeared after publishing security rules.
+- What I kept or changed: I implemented the TODO which is role-checking logic, status progression, and the create, update, and delete security rules for orders in firestore.rules.
+- One thing the AI got wrong: When the Home page daily specials disappeared, Gemini initially assumed the special data needed to be moved onto the "vendors/{vendorId}" document and suggested rewriting multiple components. FOrtunately, the data was already fine. I just needed to add a collectionGroup read rule (match /{path=**}/menu/{itemId}) in firestore.rules to allow resource.data.special == true queries.

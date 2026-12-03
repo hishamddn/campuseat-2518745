@@ -61,3 +61,25 @@ What happened: When changing the Daily Special banner to Firestore, the countdow
 Cause: SpecialBanner.jsx was still reading the old Week 4 string field specialItem.endsAt ("22:00"), and public/api/vendors.json had not been updated to specialEndsAt before running /seed.
 
 Fix: Updated SpecialBanner.jsx to read specialItem?.specialEndsAt?.toMillis?.(), added a Number.isFinite(endMillis) guard, and set specialEndsAt as a Firestore timestamp type on 2518745-sid-1 so editing the timestamp in the console updates the countdown live.
+
+## Week 7
+# 1. One rule from firestore explained
+= 
+```javascript
+match /menu/{itemId} {
+   allow read: if true;
+   allow write: if isAdmin() || (signedIn() && vendorOwner(vendorId) == request.auth.uid);
+}
+```
+In my firestore.rules, the block controls who can read and modify dishes inside a shop
+
+The "allow read: if true;" line lets anyone including logged-out guests browse menu items on the storefront. The allow write: line covers creating, updating, and deleting dishes. It checks two conditions separated by ||. isAdmin() allows an admin account to manage menu items if necessary. Second, "signedIn() && vendorOwner(vendorId) == request.auth.uid" makes sure the person is logged in and that their user ID matches the ownerUid saved on that specific stall which is 2518745-SedapCorner. If a student or another vendor tries to change a price or delete an item, both checks fail and Firebase immediately blocks the request with a permission-denied error.
+ 
+# 2. For users, vendors, menu and orders: who can read and who can write each one, according to your rules?
+- users = Only the user themselves or an admin can read a profile. Users can create their own profile on signup only if role == 'student', and they can update their own document only as long as they do not change their role, while only an admin can change roles or delete user profiles.
+- vendors = Anyone can see approved shop, while admins and the person who applied can also see pending applications. A logged-in student can apply to open a stall as long as "approved: false" and ownerUid matches their own ID. Once submitted, only an admin can approve the shop (approved: true), while the shop owner can update other shop details without touching `approved` or `ownerUid`. Only admins can delete stalls.
+- menu: Anyone can read menu items (allow read: if true), and collection-group queries can read items where special == true. Only the shop's vendorOwner(vendorId) or an admin can create, update, or delete menu items.
+- orders: Only the student who placed the order, the vendor who owns the shop, or an admin can read an order. A signed-in student can create an order with their own studentUid, initial status 'Received', and the shop's real vendorOwnerUid. Once created, the vendor can update only the status field, while the student can update only pickupTime or cancel the order while its status is still 'Received'.
+
+# 3. Why hiding vendor buttons in React is not enough
+= Hiding the vendor button or "Add item" button with conditional rendering only changes what appear in the browser's user interface. it does not protect the database itself. Because Firebase configuration keys are public, any student with basic web knowledge can open the browser's Developer Tools and call updateDoc() directly against Firestore to lower a dish's price or change their own role to admin. firestore.rules is what actually stops this because Google's servers evaluate those rules on every incoming read and write request before touching the database, and reject any unauthorized request with permission-denied. 

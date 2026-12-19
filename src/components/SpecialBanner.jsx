@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useCart } from '../hooks/useCart.js'
 import {Link, useLocation} from 'react-router'
 import { useAuth } from '../hooks/useAuth.js'
+import { formatCountdown } from '../features.js'
 
 function SpecialBanner({ specialItem }) {
   const { addToCart } = useCart()
@@ -11,27 +12,13 @@ function SpecialBanner({ specialItem }) {
   const [isEnded, setIsEnded] = useState(false)
 
   useEffect(() => {
-    const endMillis = specialItem?.specialEndsAt?.toMillis?.()
     if (!specialItem?.specialEndsAt) return
-
-    if (!Number.isFinite(endMillis)) {
-      setTimeLeft('Invalid end time')
-      return
-    }
+    const endMillis = specialItem.specialEndsAt?.toMillis?.()
 
     function updateCountdown() {
-      const diff = endMillis - Date.now()
-      if (diff <= 0) {
-        setTimeLeft('Deal ended')
-        setIsEnded(true)
-        return
-      }
-
-      setIsEnded(false)
-      const hours = String(Math.floor(diff / (1000 * 60 * 60))).padStart(2, '0')
-      const minutes = String(Math.floor((diff / 1000 / 60) % 60)).padStart(2, '0')
-      const seconds = String(Math.floor((diff / 1000) % 60)).padStart(2, '0')
-      setTimeLeft(`${hours}:${minutes}:${seconds}`)
+      const { text, isEnded: ended } = formatCountdown(endMillis)
+      setTimeLeft(text)
+      setIsEnded(ended)
     }
 
     updateCountdown()

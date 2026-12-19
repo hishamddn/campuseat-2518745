@@ -4,7 +4,7 @@ import { db } from '../firebase.js'
 const list = (s) => s.docs.map((d) => ({ id: d.id, ...d.data() }))
 
 export function subscribeToVendors(onData, onError) {
-    // TODO 2: const q = query(collection(db, 'vendors'), where(...)) approved must be true
+    // TODO 2: Week 6
     const q = query(collection(db, 'vendors'), where('approved', '==', true))
     return onSnapshot(q, (s) => onData(list(s)), onError)
 }
@@ -19,8 +19,7 @@ export function subscribeToVendor(vendorId, onData, onError) {
 
 // Menus are a subcollection: vendors/{vendorId}/menu/{itemId}
 export function subscribeToMenu(vendorId, onData, onError) {
- // TODO 1: copy subscribeToVendors, but listen to collection(db, 'vendors', vendorId, 'menu')
- // Hint: map each doc to ({ id: d.id, vendorId, ...d.data() }) so the cart knows the vendor.
+ // TODO 1: Week 6
     return onSnapshot(
         collection(db, 'vendors', vendorId, 'menu' ),
         (snapshot) => onData(snapshot.docs.map((d) => ({ id: d.id, vendorId, ...d.data()}))),

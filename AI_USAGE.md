@@ -52,3 +52,11 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked: I asked for help completing the Week 7 TODOs, connecting my Digit 5 daily special (`specialEndsAt` and `discountPrice`) to the vendor dashboard, and troubleshooting why the Home page specials disappeared after publishing security rules.
 - What I kept or changed: I implemented the TODO which is role-checking logic, status progression, and the create, update, and delete security rules for orders in firestore.rules.
 - One thing the AI got wrong: When the Home page daily specials disappeared, Gemini initially assumed the special data needed to be moved onto the "vendors/{vendorId}" document and suggested rewriting multiple components. FOrtunately, the data was already fine. I just needed to add a collectionGroup read rule (match /{path=**}/menu/{itemId}) in firestore.rules to allow resource.data.special == true queries.
+
+
+## Week 8
+
+- Tools used: Gemini
+- What I asked: I asked for an overview of the Week 8 lab sheet, step by step help checking before and after re-renders in the React DevTools Profiler, setting up Vitest, deploying the site to Firebase Hosting, and guidance on writing fake-timer tests for my Digit 5 daily special countdown feature.
+- What I kept or changed: I used the same method so the items that were added to the cart do not re-render again. I also changed the way the cart actions flow, so now the menu cards do not re-render anymore. Then I took out the countdown logic and put it in a separate part, so I can test it easily with fake timers. I did not change my banner layout or the UI text.
+- One thing the AI got wrong: When I shared my second Profiler screenshot, the AI focused on the timer tick and suggested switching commits while overlooking that I had not actually clicked the button to add an item to the cart during that recording. so I had to re-record properly to get a valid "after" screenshot.

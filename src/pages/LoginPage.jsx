@@ -18,7 +18,7 @@ function LoginPage() {
     setError("");
     setBusy(true);
     try {
-      // TODO 3: await login(email, password), then navigate(goTo, { replace: true })
+      // TODO 3: Week 5
         await login(email, password)
         navigate(goTo, {replace: true})
     } catch (err) {
@@ -31,7 +31,7 @@ function LoginPage() {
   async function handleGoogle() {
     setError("");
     try {
-      // TODO 4: same as TODO 3, but await loginWithGoogle()
+      // TODO 4: Week 5
       await loginWithGoogle()
       navigate(goTo, {replace: true})
     } catch (err) {

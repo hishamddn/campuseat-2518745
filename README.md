@@ -1,6 +1,7 @@
 # CampusEats
 
 CampusEats is a cafeteria food ordering web application built with React, Vite, React Router, and the Context API.
+Hosting URL: [https://campuseats-2518745.web.app](https://campuseats-2518745.web.app)
 
 ## My Shop: Cafe Mahallah Siddiq
 - **Location:** Mahallah Siddiq, Upper Floor

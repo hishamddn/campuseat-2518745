@@ -40,8 +40,7 @@ export function AuthProvider({ children }) {
     }
 
     function login(email, password) {
-        // TODO 1: return signInWithEmailAndPassword(...)
-        // Hint: it takes auth, email, password (same order as Part A).
+        // TODO 1: 
         return signInWithEmailAndPassword(auth, email, password)
     }
 
@@ -50,7 +49,7 @@ export function AuthProvider({ children }) {
     }
 
     function logout() {
-        // TODO 2: return signOut(...) Hint: it only needs auth.
+        // TODO 2:
         return signOut(auth)
     }
 

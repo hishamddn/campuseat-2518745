@@ -1,7 +1,7 @@
 import { useCart } from '../hooks/useCart.js'
+import { memo } from 'react'
 
-function MenuItemCard({ item }) {
-  const { addToCart } = useCart()
+function MenuItemCard({ item, onAdd }) {
 
   return (
     <article className="card menu-card">
@@ -14,7 +14,7 @@ function MenuItemCard({ item }) {
         type="button"
         className="btn"
         disabled={!item.available}
-        onClick={() => addToCart(item)}
+        onClick={() => onAdd(item)}
       >
         {item.available ? 'Add to cart' : 'Sold out'}
       </button>
@@ -22,4 +22,4 @@ function MenuItemCard({ item }) {
   )
 }
 
-export default MenuItemCard
+export default memo(MenuItemCard)

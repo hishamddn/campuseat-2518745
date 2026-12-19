@@ -27,7 +27,6 @@ function CartPage() {
   async function handlePlaceOrder(details) {
     setError('')
     try {
-      // TODO 4: await placeOrders(user, cart, details), then clearCart(), then
       await placeOrders(user, cart, details)
       clearCart()
       navigate('/orders')

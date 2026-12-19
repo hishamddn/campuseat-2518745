@@ -83,3 +83,20 @@ The "allow read: if true;" line lets anyone including logged-out guests browse m
 
 # 3. Why hiding vendor buttons in React is not enough
 = Hiding the vendor button or "Add item" button with conditional rendering only changes what appear in the browser's user interface. it does not protect the database itself. Because Firebase configuration keys are public, any student with basic web knowledge can open the browser's Developer Tools and call updateDoc() directly against Firestore to lower a dish's price or change their own role to admin. firestore.rules is what actually stops this because Google's servers evaluate those rules on every incoming read and write request before touching the database, and reject any unauthorized request with permission-denied. 
+
+
+## Week 8
+# 1.List my tests (at least 3). For each: what it checks, and what bug it would catch.
+In Week 8, I added four Vitest test files. There are 11 tests and all of them pass. They cover pure logic, React components, route protection, and my personal feature.
+- src/tests/validation.test.js (3 tests): This checks that validateCheckout accepts a complete order, shows every missing field, and rejects a pickup time outside opening hours like 23:15. It can catch a bug if someone changes the form rules or the opening hours by mistake.
+- src/tests/MenuItemCard.test.jsx (3 tests): This shows MenuItemCard with the item name and the price with two decimals (RM). It also checks that onAdd is called with the item when I click, and that the button is disabled and says "Sold out" when the item is not available. It can catch broken props, or a bug that lets students add sold-out food.
+- src/tests/ProtectedRoute.test.jsx (2 tests): I mock useAuth to check that guests go to /login, and signed-in users can open /orders. It can catch a route leak, and I do not need the real Firebase to test it.
+- src/tests/features.test.js (3 tests): I use vi.useFakeTimers() to test my Digit 5 formatCountdown helper. The cases are 2 hours 5 minutes left (02:05:00), less than 1 minute left (00:00:45), and a deal that already ended ("Deal ended"). It can catch timer math bugs and a broken expired-deal state.
+
+# 2.my deployment: the steps i ran, my live URL, and one problem i hit (e.g. 404 on refresh) with its fix.
+To deploy CampusEats, I ran firebase login and firebase init hosting. I chose my existing project (campuseats-2518745) and set dist as the public directory. I said yes to the single-page app rewrite to /index.html, and I turned off automatic GitHub deploys. Then I added "deploy": "npm run build && firebase deploy" to package.json, ran npm run build, and deployed. My live URL is https://campuseats-2518745.web.app.
+
+One problem I had during npm run deploy was Error: Error reading rules file firestore.rules. The reason is firebase.json pointed to a firestore.rules file, but the file was not in my project root. I fixed it by creating the rules file. After that, the live site works and deep links like /orders open normally without a 404.
+
+# 3.One decision from Weeks 5–8 i would make differently now, and why.
+= If I start Weeks 5–8 again, I would write and test my Firestore security rules together with every query, not finished them down after the features are finished. In Week 7, when I added the security rules, all the daily specials on my Home page suddenly disappeared. The reason is I did not write a collectionGroup rule on /{path=**}/menu/{itemId} that allows reads when resource.data.special == true. I spent extra time to debug why a feature that worked fine before suddenly broke, even though I did not change the UI code at all. If I design each query and its rule at the same time, I can catch the problem immediately and I do not need to troubleshoot silent permission errors later.

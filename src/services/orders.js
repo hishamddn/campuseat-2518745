@@ -34,14 +34,11 @@ export async function placeOrders(user, cart, details) {
 }
 
 export function subscribeToMyOrders(uid, onData, onError) {
-    // TODO 3: const q = query(collection(db, 'orders'), where(...)) only this student's orders
-    // Hint: the field is 'studentUid' and it must equal uid.
     const q = query(collection(db, 'orders'), where('studentUid', '==', uid))
     return onSnapshot(
         q,
         (snapshot) => {
         const orders = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
-        // newest first; sorted here because where() + orderBy() on another field needs an index
         orders.sort((a, b) => (b.createdAt?.toMillis?.() ?? Date.now()) - (a.createdAt?.toMillis?.() ?? Date.now())) 
         onData(orders)
         },
@@ -55,8 +52,6 @@ export function changePickupTime(orderId, pickupTime) {
 
 // Delete: remove the whole document.
 export function cancelOrder(orderId) {
- // TODO 5: return deleteDoc(...) for the document orders/{orderId}
- // Hint: the same doc(db, 'orders', orderId) as changePickupTime
     return deleteDoc(doc(db, 'orders', orderId))
 }
 

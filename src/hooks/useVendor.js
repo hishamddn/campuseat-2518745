@@ -16,7 +16,6 @@ export function useVendor(vendorId) {
     );
 
     // TODO 2: return ONE cleanup function that calls stopVendor() and stopMenu()
-    // Hint: return () => { ... }
     return () => {
       stopVendor();
       stopMenu();
